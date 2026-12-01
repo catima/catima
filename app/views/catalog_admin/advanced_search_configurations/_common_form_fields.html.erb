@@ -55,5 +55,6 @@
         </div>
       <% end %>
     <% end %>
+    <%= f.number_field(:height, :label => t("catalog_admin.containers.map_inputs.height_label"), :help => t("catalog_admin.containers.map_inputs.height_default", height: AdvancedSearchConfiguration::DEFAULT_MAP_HEIGHT)) %>
   </div>
 <% end %>

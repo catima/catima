@@ -35,7 +35,9 @@ class AdvancedSearchConfiguration < ApplicationRecord
     "Map" => "map"
   }.freeze
 
-  store_accessor :options, :layers, :geofields
+  DEFAULT_MAP_HEIGHT = 600
+
+  store_accessor :options, :layers, :geofields, :height
 
   include HasTranslations
   include HasLocales
@@ -66,7 +68,11 @@ class AdvancedSearchConfiguration < ApplicationRecord
   locales :description
 
   def custom_container_permitted_attributes
-    %i(layers geofields)
+    %i(layers geofields height)
+  end
+
+  def map_height
+    height.present? ? height.to_i : DEFAULT_MAP_HEIGHT
   end
 
   def field_set

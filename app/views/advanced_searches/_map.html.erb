@@ -2,7 +2,7 @@
       {
         features: results.items_as_geojson(@advanced_search_config).to_json,
         layers: @advanced_search_config.geo_layers,
-        mapHeight: 600,
+        mapHeight: @advanced_search_config.map_height,
         catalog: @catalog.slug,
         locale: I18n.locale
       },
