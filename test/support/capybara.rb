@@ -14,6 +14,21 @@ else
   Capybara.server_port = 3000
 end
 
+# Chrome >= 158 rejects Capybara 3.40's reset call (CDP clearDataForOrigin with origin "*").
+# Clear cookies via Network instead; local storage is cleared in the teardown below.
+# Remove once Capybara fixes this upstream.
+module ChromeResetStoragePatch
+  def execute_cdp(cmd, **params)
+    if cmd == 'Storage.clearDataForOrigin' && params[:origin] == '*'
+      super('Network.clearBrowserCookies')
+    else
+      super
+    end
+  end
+  private :execute_cdp
+end
+Capybara::Selenium::Driver::ChromeDriver.prepend(ChromeResetStoragePatch)
+
 def driver_params
   options = Selenium::WebDriver::Chrome::Options.new
   options.add_argument('--disable-gpu')
@@ -62,6 +77,7 @@ class ActionDispatch::IntegrationTest
   teardown do
     if Capybara.current_driver == Capybara.javascript_driver
       Capybara.current_session.visit("/robots.txt")
+      Capybara.current_session.execute_script("window.localStorage.clear()")
       Capybara.current_session.server&.wait_for_pending_requests
     end
     Capybara.reset_sessions!
