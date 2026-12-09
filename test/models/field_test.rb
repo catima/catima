@@ -73,4 +73,46 @@ class FieldTest < ActiveSupport::TestCase
 
     refute(text_field.primary)
   end
+
+  test "#applicable_to_item covers the categories of every choice selected in a multiple choice set" do
+    type_field = fields(:nested_vehicle_type)
+    type_field.update!(:multiple => true)
+
+    truck = Category.create!(:catalog => catalogs(:nested), :name => "Truck")
+    truck_choice = Choice.create!(
+      :catalog => catalogs(:nested),
+      :choice_set => choice_sets(:nested_vehicle_types),
+      :category => truck,
+      :short_name_en => "Truck",
+      :long_name_en => "Truck"
+    )
+    truck_axles = Field::Int.create!(
+      :field_set => truck,
+      :name_en => "Number of axles",
+      :name_plural_en => "Numbers of axles",
+      :slug => "axles"
+    )
+
+    selected = [choices(:nested_bicycle), choices(:nested_car), truck_choice]
+    item = Item.find(items(:nested_vehicle_red_car).id)
+    item.data[type_field.uuid] = selected.map { |choice| choice.id.to_s }
+
+    # Check that all fields are considered and not just the first one
+    # (alphabetically "Bicycle"). So the Car and Truck sub-form fields should
+    # be included.
+    assert(fields(:nested_bicycle_speeds).applicable_to_item(item))
+    assert(fields(:nested_car_cupholders).applicable_to_item(item))
+    assert(fields(:nested_car_color).applicable_to_item(item))
+    assert(truck_axles.applicable_to_item(item))
+
+    applicable = item.applicable_fields.map(&:id)
+    assert_includes(applicable, fields(:nested_car_cupholders).id)
+    assert_includes(applicable, truck_axles.id)
+
+    # A category whose choice is not selected stays out.
+    item = Item.find(items(:nested_vehicle_red_car).id)
+    item.data[type_field.uuid] = [choices(:nested_bicycle), truck_choice].map { |choice| choice.id.to_s }
+    refute(fields(:nested_car_cupholders).applicable_to_item(item))
+    assert(truck_axles.applicable_to_item(item))
+  end
 end

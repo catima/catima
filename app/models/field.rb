@@ -307,15 +307,15 @@ class Field < ApplicationRecord
 
   # Tests whether this field is appropriate to display/validate for the given
   # item. This only makes sense for category fields. For non-category fields,
-  # always returns true.
+  # always returns true. With a multiple choice set, any selected choice
+  # linked to this field's category makes the field applicable.
   def applicable_to_item(item)
     return true unless belongs_to_category?
 
     item.fields.any? do |field|
       next unless field.is_a?(ChoiceSet)
 
-      choice = field.selected_choice(item)
-      choice && choice.category_id == category_id
+      field.selected_choices(item).any? { |choice| choice.category_id == category_id }
     end
   end
 
