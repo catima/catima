@@ -5,6 +5,12 @@ class Field::ComplexDatationPresenter < FieldPresenter
 
   delegate :l, :to => :view
 
+  def self.options_for_item_view(view_type)
+    return {} if view_type == :item_view
+
+    { :style => :compact }
+  end
+
   def value(format: false)
     dt = raw_value
     return nil if dt.nil? || dt.values.all?(&:blank?)
@@ -72,12 +78,12 @@ class Field::ComplexDatationPresenter < FieldPresenter
     end
     if links_and_prefixed_names.size >= 1 && options[:style] != :compact
       tag.div(
-        links_and_prefixed_names.map do |_link, prefixed_link|
-          tag.div(tag.div(prefixed_link))
+        links_and_prefixed_names.map do |link, prefixed_link|
+          hierarchy_toggle_markup(link, prefixed_link)
         end.join(" ").html_safe
       )
     elsif options[:no_links] == true
-      choices.map { |choice| choice.parent_id? ? choice.choice_set.choice_prefixed_label(choice, format: :long) : choice.long_display_name }.join(', ')
+      choices.map(&:short_name).join(', ')
     else
       links_and_prefixed_names.map(&:first).join(", ").html_safe
     end
@@ -120,6 +126,19 @@ class Field::ComplexDatationPresenter < FieldPresenter
   end
 
   private
+
+  def hierarchy_toggle_markup(link, prefixed_link)
+    toggle_attrs = { 'data-action': "click->hierarchy-revealable#toggle", 'data-toggle': "tooltip" }
+    show_toggle = tag.span(tag.i(class: "fa fa-caret-right toggle-hierarchy"), class: 'ps-2', title: t('catalog_admin.choice_sets.choice.show_hierarchy'), **toggle_attrs)
+    hide_toggle = tag.span(tag.i(class: "fa fa-caret-left toggle-hierarchy"), class: 'ps-2', title: t('catalog_admin.choice_sets.choice.hide_hierarchy'), **toggle_attrs)
+    target = { 'data-hierarchy-revealable-target': 'choice' }
+
+    tag.div(
+      tag.div(link + (link == prefixed_link ? '' : show_toggle), **target) +
+        tag.div(prefixed_link + hide_toggle, style: 'display: none', **target),
+      'data-controller': "hierarchy-revealable"
+    )
+  end
 
   def prepare_datetime_array(date_name: false, value: false)
     dt = value ? field.value_as_array(item, date_name: date_name, value: value) : field.value_as_array(item, date_name: date_name)
