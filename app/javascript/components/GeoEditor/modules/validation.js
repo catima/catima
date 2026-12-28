@@ -24,18 +24,10 @@ class Validation {
     const isValid = features.every(feature => booleanValid(feature));
 
     if (!isValid) {
-      console.log('One or more features are not valid');
+      console.warn('One or more features are not valid');
     }
 
     return isValid;
-  }
-
-  static getStyle(isRequired, reference) {
-    return this.isValid(isRequired, reference) ? {} : { border: "2px solid #f00" };
-  }
-
-  static getMessage(isRequired, reference) {
-    return this.isValid(isRequired, reference) ? "" : "Invalid value";
   }
 }
 

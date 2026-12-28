@@ -13,13 +13,10 @@ const GeoBounds = (props) => {
     bounds: boundsProps
   } = props
 
-  const [layers, setLayers] = useState(layersProps ? layersProps : [])
-  const [bounds, setBounds] = useState(bbox())
-  const [mapId, setMapId] = useState('geo-bounds-map')
+  const layers = layersProps ? layersProps : []
+  const bounds = bbox()
+  const mapId = 'geo-bounds-map'
   const [map, setMap] = useState(null)
-  const [state, setState] = useState({
-    mapHeight: 300
-  })
 
   function _initLayers(map) {
     if (layers.length === 1) {
@@ -103,7 +100,7 @@ const GeoBounds = (props) => {
   }, [map])
 
   return (
-    <div id={mapId} style={{height: state.mapHeight}}/>
+    <div id={mapId} style={{height: 300}}/>
   );
 };
 
