@@ -18,10 +18,6 @@ class Validation {
   static getStyle(isRequired, reference) {
     return this.isValid(isRequired, reference) ? {} : { border: "2px solid #f00" };
   }
-
-  static getMessage(isRequired, reference) {
-    return this.isValid(isRequired, reference) ? "" : "Invalid value";
-  }
 }
 
 export default Validation;
