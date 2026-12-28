@@ -45,7 +45,7 @@ const InputFieldElement = ({ fieldKey, config, parts, inputName, inputId, inputS
 const MonthSelectElement = ({ format, inputId, inputSuffixId, errorStyle, inputName, parts, onChangeMonth, disabled }) => {
   if (!format.includes('M')) return null;
 
-  const selectClassName = disabled ? 'form-control disabled' : 'form-control';
+  const selectClassName = disabled ? 'form-select w-auto disabled' : 'form-select w-auto';
 
   return (
     <select
@@ -69,7 +69,7 @@ const BCCheckboxElement = ({ allowBC, inputId, inputName }) => {
   if (!allowBC) return null;
 
   return (
-    <div className="form-check d-inline-block mx-2">
+    <div className="form-check d-inline-block mx-2 text-nowrap">
       <label
         className="form-check-label"
         htmlFor={`${inputId}_bcCheck`}>
@@ -291,7 +291,7 @@ const DateTimeInput = (props) => {
   return (
     <div id={`${inputId}_${inputSuffixId}`}>
       <div className="dateTimeInput d-inline-flex flex-wrap gap-1">
-        <div className="d-inline-flex flex-nowrap gap-1">
+        <div className="d-inline-flex flex-wrap gap-1">
           <InputFieldElement
             fieldKey="D"
             config={{
@@ -337,14 +337,8 @@ const DateTimeInput = (props) => {
             errorStyle={errorStyle}
             disabled={disabled}
           />
-
-          <BCCheckboxElement
-            allowBC={allowBC}
-            inputId={inputId}
-            inputName={inputName}
-          />
         </div>
-        <div className="d-inline-flex flex-nowrap gap-1">
+        <div className="d-inline-flex flex-wrap gap-1">
           <InputFieldElement
             fieldKey="h"
             config={{
@@ -397,6 +391,12 @@ const DateTimeInput = (props) => {
             inputSuffixId={inputSuffixId}
             errorStyle={errorStyle}
             disabled={disabled}
+          />
+
+          <BCCheckboxElement
+            allowBC={allowBC}
+            inputId={inputId}
+            inputName={inputName}
           />
 
           <CalendarButtonElement

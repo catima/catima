@@ -70,7 +70,7 @@ const Container = (props) => {
         const canRemove = componentsList.length > 1;
 
         return (
-          <div key={item.itemId} className="row mb-2" data-field-uuid={fieldUuid}>
+          <div key={item.itemId} className="row row-gap-2 mb-2" data-field-uuid={fieldUuid}>
             <ChildComponent
               fieldUuid={fieldUuid}
               itemId={item.itemId}
