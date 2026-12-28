@@ -1,4 +1,4 @@
-const Noties = function(notes, referenceNodes, noteView, referenceFormatter=null, options={}){
+const Noties = function(notes, referenceNodes, noteView, referenceFormatter=null){
   return {
     render: function(){
       var nts = typeof(notes) == 'function' ? notes() : notes;
@@ -7,7 +7,7 @@ const Noties = function(notes, referenceNodes, noteView, referenceFormatter=null
 
       // Number of notes and reference nodes needs to be the same.
       if (nts.length != refnds.length){
-        console.log("Warning! Number of notes is different from the number of reference nodes!");
+        console.warn("Warning! Number of notes is different from the number of reference nodes!");
       }
       var n = Math.min(nts.length, refnds.length);
 
