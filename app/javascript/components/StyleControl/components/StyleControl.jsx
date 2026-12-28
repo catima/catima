@@ -99,13 +99,11 @@ const StyleControl = (props) => {
         onChange={_handleChange}
       />
       <FontColorButton
-        elem="color"
         name="Font color:"
         value={color}
         onChange={_handleColorChange}
       />
       <FontColorButton
-        elem="backgroundColor"
         name="Background color:"
         value={backgroundColor}
         onChange={_handleBackgroundColorChange}

@@ -1,5 +1,5 @@
 import 'es6-shim';
-import React, {useEffect, useId, useState} from 'react';
+import React, {useEffect, useId} from 'react';
 
 const FontColorButton = (props) => {
   const {
@@ -9,40 +9,21 @@ const FontColorButton = (props) => {
   } = props
 
   const colorInputId = useId()
-  const [minicolor, setMinicolor] = useState()
-  const [v, setV] = useState('')
 
   useEffect(() => {
-
-      setMinicolor($('#' + colorInputId).minicolors({
-        theme: 'bootstrap',
-        change: function (value, opacity) {
-          _handleChange(value);
-        }
-      }))
-  }, [v])
-
-  useEffect(() => {
-    if (typeof v != "boolean") {
-      setV(value)
-      setMinicolor($('#' + colorInputId).minicolors({
-        theme: 'bootstrap',
-        change: function (value, opacity) {
-          _handleChange(value);
-        }
-      }))
-    }
-  }, [value])
-
-  function _handleChange(val) {
-    onChange(val);
-  }
+    $('#' + colorInputId).minicolors({
+      theme: 'bootstrap',
+      change: function (value, opacity) {
+        onChange(value);
+      }
+    })
+  }, [])
 
   return (
     <div className="colorButtonWrapper">
       {name}
       <div className="colorButton">
-        <input id={colorInputId} type="hidden" value={value} onChange={_handleChange} className="form-control"/>
+        <input id={colorInputId} type="hidden" value={value} className="form-control"/>
       </div>
     </div>
   );
