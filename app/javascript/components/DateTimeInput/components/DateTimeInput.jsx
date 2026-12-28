@@ -3,10 +3,10 @@ import PropTypes from 'prop-types';
 import React, {useState, useEffect} from 'react';
 import Translations from '../../Translations/components/Translations';
 
-const DateTimeInput = (props) => {
-  const defaultValues = {Y: "", M: "", D: "", h: "", m: "", s: ""};
-  const types = ["Y", "M", "h", "YM", "MD", "hm", "YMD", "hms", "MDh", "YMDh", "MDhm", "YMDhm", "MDhms", "YMDhms"];
+const EMPTY_PARTS = {Y: "", M: "", D: "", h: "", m: "", s: ""};
+const TYPES = ["Y", "M", "h", "YM", "MD", "hm", "YMD", "hms", "MDh", "YMDh", "MDhm", "YMDhm", "MDhms", "YMDhms"];
 
+const DateTimeInput = (props) => {
   const {
     input,
     allowBC,
@@ -15,23 +15,23 @@ const DateTimeInput = (props) => {
   } = props
 
   const [state, setState] = useState(false)
-  const [date, setDate] = useState(getData())
-  const [granularity, setGranularity] = useState(getFieldOptions().format)
+  const [date] = useState(getData())
   const [isRequired, setIsRequired] = useState(false)
+  const granularity = getFieldOptions().format
 
   useEffect(() => {
     if (document.querySelector(input) !== null) {
       setIsRequired(document.querySelector(input).getAttribute('data-field-required') == 'true')
     }
 
-    if (jQuery.isEmptyObject(getData())) return initData(defaultValues, getFieldOptions().format);
+    if (jQuery.isEmptyObject(getData())) return initData(EMPTY_PARTS, getFieldOptions().format);
   }, [])
 
   useEffect(() => {
     let s = {}
     for (let i in granularity) {
       let k = granularity[i];
-      s[k] = date[k] || (defaultValues)[k];
+      s[k] = date[k] || EMPTY_PARTS[k];
     }
     s['BC'] = date['BC'] || false
     setState(s);
@@ -40,48 +40,15 @@ const DateTimeInput = (props) => {
 
   let dateValid = isCurrentFormatValid();
   let errorStl = dateValid ? {} : {border: "2px solid #f00"};
-  let fmt = getFieldOptions().format;
 
-  function _handleChangeDay(e) {
-    let v = parseInt(e.target.value);
-    if (v < 1 || v > 31) return;
-    if (isNaN(v)) v = "";
-    updateData({D: v});
-  }
-
-  function _handleChangeMonth(e) {
-    let v = parseInt(e.target.value);
-    if (v < 1 || v > 12) return;
-    if (isNaN(v)) v = "";
-    updateData({M: v});
-  }
-
-  function _handleChangeYear(e) {
-    let v = parseInt(e.target.value);
-    if (preventNegativeInput && v < 0) return;
-    if (isNaN(v)) v = "";
-    updateData({Y: v});
-  }
-
-  function _handleChangeHours(e) {
-    let v = parseInt(e.target.value);
-    if (v < 0 || v > 23) return;
-    if (isNaN(v)) v = "";
-    updateData({h: v});
-  }
-
-  function _handleChangeMinutes(e) {
-    let v = parseInt(e.target.value);
-    if (v < 0 || v > 59) return;
-    if (isNaN(v)) v = "";
-    updateData({m: v});
-  }
-
-  function _handleChangeSeconds(e) {
-    let v = parseInt(e.target.value);
-    if (v < 0 || v > 59) return;
-    if (isNaN(v)) v = "";
-    updateData({s: v});
+  // An emptied field gives NaN, which passes the bounds check and becomes "".
+  function _handleChangePart(key, min = -Infinity, max = Infinity) {
+    return function (e) {
+      let v = parseInt(e.target.value);
+      if (v < min || v > max) return;
+      if (isNaN(v)) v = "";
+      updateData({[key]: v});
+    }
   }
 
   function initData(data, format) {
@@ -128,9 +95,7 @@ const DateTimeInput = (props) => {
 
   function getAllowedFormats() {
     const granularity = getFieldOptions().format;
-    return types.filter(obj => {
-      if (granularity.includes(obj) || granularity == obj) return obj;
-    });
+    return TYPES.filter(obj => granularity.includes(obj));
   }
 
   function getCurrentFormat() {
@@ -171,13 +136,13 @@ const DateTimeInput = (props) => {
                    onChange={_handleChangeBC()}/>
           </div>
         ) : null}
-        {fmt.includes('D') ? (
+        {granularity.includes('D') ? (
           <input style={errorStl} type="number" min="0" max="31" className="input-2 form-control" value={state.D}
-                 onChange={_handleChangeDay}/>
+                 onChange={_handleChangePart('D', 1, 31)}/>
         ) : null
         }
-        {fmt.includes('M') ? (
-          <select style={errorStl} className="form-select" value={state.M} onChange={_handleChangeMonth}>
+        {granularity.includes('M') ? (
+          <select style={errorStl} className="form-select" value={state.M} onChange={_handleChangePart('M', 1, 12)}>
             <option value=""></option>
             <option value="1">
               {Translations.messages['catalog_admin.fields.date_time_option_inputs.months.january']}
@@ -217,25 +182,25 @@ const DateTimeInput = (props) => {
             </option>
           </select>) : null
         }
-        {fmt.includes('Y') ? (
+        {granularity.includes('Y') ? (
           <input style={errorStl} type="number" min={preventNegativeInput ? "0" : ""}
                  className="input-4 margin-right form-control" value={state.Y}
-                 onChange={_handleChangeYear}/>
+                 onChange={_handleChangePart('Y', preventNegativeInput ? 0 : -Infinity)}/>
         ) : null
         }
-        {fmt.includes('h') ? (
+        {granularity.includes('h') ? (
           <input style={errorStl} min="0" max="23" type="number" className="input-2 form-control" value={state.h}
-                 onChange={_handleChangeHours}/>
+                 onChange={_handleChangePart('h', 0, 23)}/>
         ) : null
         }
-        {fmt.includes('m') ? (
+        {granularity.includes('m') ? (
           <input style={errorStl} min="0" max="59" type="number" className="input-2 form-control" value={state.m}
-                 onChange={_handleChangeMinutes}/>
+                 onChange={_handleChangePart('m', 0, 59)}/>
         ) : null
         }
-        {fmt.includes('s') ? (
+        {granularity.includes('s') ? (
           <input style={errorStl} min="0" max="59" type="number" className="input-2 form-control" value={state.s}
-                 onChange={_handleChangeSeconds}/>
+                 onChange={_handleChangePart('s', 0, 59)}/>
         ) : null
         }
       </div>
