@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useMemo } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import DateTimeInput from './partials/DateTimeInput';
 import $ from 'jquery';
 import { Namespace } from '@eonasdan/tempus-dominus';
@@ -116,8 +116,8 @@ const DateTime = (props) => {
     return `advanced_search[criteria][${fieldUuid}]${_itemId}${_categorySuffix}[${type}][${currentCondition}]`;
   };
 
-  const startDateInputName = useMemo(() => getDateInputName('start'), [getDateInputName]);
-  const endDateInputName = useMemo(() => getDateInputName('end'), [getDateInputName]);
+  const startDateInputName = getDateInputName('start');
+  const endDateInputName = getDateInputName('end');
 
   // Refs for datepicker components
   const datepickerRefStart = useRef();

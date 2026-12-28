@@ -3,6 +3,26 @@ import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { Namespace, TempusDominus } from '@eonasdan/tempus-dominus';
 import Translations from "../../../Translations/components/Translations";
 
+// Supported combined formats
+const TYPES = [
+  'Y',
+  'M',
+  'h',
+  'YM',
+  'MD',
+  'hm',
+  'YMD',
+  'hms',
+  'MDh',
+  'YMDh',
+  'MDhm',
+  'YMDhm',
+  'MDhms',
+  'YMDhms',
+];
+
+const EMPTY_PARTS = { Y: '', M: '', D: '', h: '', m: '', s: '' };
+
 const InputFieldElement = ({ fieldKey, config, parts, inputName, inputId, inputSuffixId, errorStyle, disabled }) => {
   if (!config.format.includes(fieldKey)) return null;
 
@@ -107,29 +127,6 @@ const DateTimeInput = (props) => {
 
   const datepickerContainerRef = useRef();
 
-  // Supported combined formats
-  const TYPES = useMemo(
-    () => [
-      'Y',
-      'M',
-      'h',
-      'YM',
-      'MD',
-      'hm',
-      'YMD',
-      'hms',
-      'MDh',
-      'YMDh',
-      'MDhm',
-      'YMDhm',
-      'MDhms',
-      'YMDhms',
-    ],
-    []
-  );
-
-  const EMPTY_PARTS = useMemo(() => ({ Y: '', M: '', D: '', h: '', m: '', s: '' }), []);
-
   // Compute initial parts from defaultValues and current format
   const initialParts = useMemo(() => {
     const base = defaultValues || EMPTY_PARTS;
@@ -139,7 +136,7 @@ const DateTimeInput = (props) => {
       obj[k] = allowed.has(k) ? base[k] ?? '' : null; // null = key not in current format
     });
     return obj;
-  }, [defaultValues, format, EMPTY_PARTS]);
+  }, [defaultValues, format]);
 
   const [parts, setParts] = useState(initialParts);
 
@@ -273,7 +270,7 @@ const DateTimeInput = (props) => {
   const onChangeSeconds = (e) => updatePart('s', e.target.value, { min: 0, max: 59 });
 
   // Validation helpers
-  const allowedFormats = useMemo(() => TYPES.filter((t) => format.includes(t)), [TYPES, format]);
+  const allowedFormats = useMemo(() => TYPES.filter((t) => format.includes(t)), [format]);
 
   const currentFormat = useMemo(() => {
     const d = parts || {};
@@ -293,125 +290,123 @@ const DateTimeInput = (props) => {
 
   return (
     <div id={`${inputId}_${inputSuffixId}`}>
-      {parts && (
-        <div className="dateTimeInput d-inline-flex flex-wrap gap-1">
-          <div className="d-inline-flex flex-nowrap gap-1">
-            <InputFieldElement
-              fieldKey="D"
-              config={{
-                format,
-                idSuffix: 'day',
-                min: '0',
-                max: '31',
-                className: 'input-2 form-control',
-                onChange: onChangeDay
-              }}
-              parts={parts}
-              inputName={inputName}
-              inputId={inputId}
-              inputSuffixId={inputSuffixId}
-              errorStyle={errorStyle}
-              disabled={disabled}
-            />
+      <div className="dateTimeInput d-inline-flex flex-wrap gap-1">
+        <div className="d-inline-flex flex-nowrap gap-1">
+          <InputFieldElement
+            fieldKey="D"
+            config={{
+              format,
+              idSuffix: 'day',
+              min: '0',
+              max: '31',
+              className: 'input-2 form-control',
+              onChange: onChangeDay
+            }}
+            parts={parts}
+            inputName={inputName}
+            inputId={inputId}
+            inputSuffixId={inputSuffixId}
+            errorStyle={errorStyle}
+            disabled={disabled}
+          />
 
-            <MonthSelectElement
-              format={format}
-              inputId={inputId}
-              inputSuffixId={inputSuffixId}
-              errorStyle={errorStyle}
-              inputName={inputName}
-              parts={parts}
-              onChangeMonth={onChangeMonth}
-              disabled={disabled}
-            />
+          <MonthSelectElement
+            format={format}
+            inputId={inputId}
+            inputSuffixId={inputSuffixId}
+            errorStyle={errorStyle}
+            inputName={inputName}
+            parts={parts}
+            onChangeMonth={onChangeMonth}
+            disabled={disabled}
+          />
 
-            <InputFieldElement
-              fieldKey="Y"
-              config={{
-                format,
-                idSuffix: 'year',
-                min: allowBC ? '0' : null,
-                className: 'input-4 form-control',
-                onChange: onChangeYear
-              }}
-              parts={parts}
-              inputName={inputName}
-              inputId={inputId}
-              inputSuffixId={inputSuffixId}
-              errorStyle={errorStyle}
-              disabled={disabled}
-            />
+          <InputFieldElement
+            fieldKey="Y"
+            config={{
+              format,
+              idSuffix: 'year',
+              min: allowBC ? '0' : null,
+              className: 'input-4 form-control',
+              onChange: onChangeYear
+            }}
+            parts={parts}
+            inputName={inputName}
+            inputId={inputId}
+            inputSuffixId={inputSuffixId}
+            errorStyle={errorStyle}
+            disabled={disabled}
+          />
 
-            <BCCheckboxElement
-              allowBC={allowBC}
-              inputId={inputId}
-              inputName={inputName}
-            />
-          </div>
-          <div className="d-inline-flex flex-nowrap gap-1">
-            <InputFieldElement
-              fieldKey="h"
-              config={{
-                format,
-                idSuffix: 'hour',
-                min: '0',
-                max: '23',
-                className: 'input-2 form-control',
-                onChange: onChangeHours
-              }}
-              parts={parts}
-              inputName={inputName}
-              inputId={inputId}
-              inputSuffixId={inputSuffixId}
-              errorStyle={errorStyle}
-              disabled={disabled}
-            />
-
-            <InputFieldElement
-              fieldKey="m"
-              config={{
-                format,
-                idSuffix: 'minute',
-                min: '0',
-                max: '59',
-                className: 'input-2 form-control',
-                onChange: onChangeMinutes
-              }}
-              parts={parts}
-              inputName={inputName}
-              inputId={inputId}
-              inputSuffixId={inputSuffixId}
-              errorStyle={errorStyle}
-              disabled={disabled}
-            />
-
-            <InputFieldElement
-              fieldKey="s"
-              config={{
-                format,
-                idSuffix: 'second',
-                min: '0',
-                max: '59',
-                className: 'input-2 form-control',
-                onChange: onChangeSeconds
-              }}
-              parts={parts}
-              inputName={inputName}
-              inputId={inputId}
-              inputSuffixId={inputSuffixId}
-              errorStyle={errorStyle}
-              disabled={disabled}
-            />
-
-            <CalendarButtonElement
-              inputId={inputId}
-              inputSuffixId={inputSuffixId}
-              datepickerContainerRef={datepickerContainerRef}
-              clearAll={clearAll}
-            />
-          </div>
+          <BCCheckboxElement
+            allowBC={allowBC}
+            inputId={inputId}
+            inputName={inputName}
+          />
         </div>
-      )}
+        <div className="d-inline-flex flex-nowrap gap-1">
+          <InputFieldElement
+            fieldKey="h"
+            config={{
+              format,
+              idSuffix: 'hour',
+              min: '0',
+              max: '23',
+              className: 'input-2 form-control',
+              onChange: onChangeHours
+            }}
+            parts={parts}
+            inputName={inputName}
+            inputId={inputId}
+            inputSuffixId={inputSuffixId}
+            errorStyle={errorStyle}
+            disabled={disabled}
+          />
+
+          <InputFieldElement
+            fieldKey="m"
+            config={{
+              format,
+              idSuffix: 'minute',
+              min: '0',
+              max: '59',
+              className: 'input-2 form-control',
+              onChange: onChangeMinutes
+            }}
+            parts={parts}
+            inputName={inputName}
+            inputId={inputId}
+            inputSuffixId={inputSuffixId}
+            errorStyle={errorStyle}
+            disabled={disabled}
+          />
+
+          <InputFieldElement
+            fieldKey="s"
+            config={{
+              format,
+              idSuffix: 'second',
+              min: '0',
+              max: '59',
+              className: 'input-2 form-control',
+              onChange: onChangeSeconds
+            }}
+            parts={parts}
+            inputName={inputName}
+            inputId={inputId}
+            inputSuffixId={inputSuffixId}
+            errorStyle={errorStyle}
+            disabled={disabled}
+          />
+
+          <CalendarButtonElement
+            inputId={inputId}
+            inputSuffixId={inputSuffixId}
+            datepickerContainerRef={datepickerContainerRef}
+            clearAll={clearAll}
+          />
+        </div>
+      </div>
       <span className="error helptext">{errorMsg}</span>
     </div>
   );

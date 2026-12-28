@@ -1,6 +1,5 @@
 import React, { useMemo } from 'react';
 import ReactSelect from 'react-select';
-import 'moment';
 import DateTime from '../DateTime';
 import Translations from '../../../Translations/components/Translations';
 
@@ -126,7 +125,7 @@ const ItemTypeReference = (props) => {
         return defaultValues?.category_criteria?.[defaultValues?.condition || "default"];
     }
     return defaultValues?.[defaultValues?.condition || "default"];
-  }, [isFromCategory, defaultValues, defaultValues]);
+  }, [isFromCategory, defaultValues]);
 
   // Fonction principale de rendu des inputs
   const renderInput = () => {
@@ -142,13 +141,6 @@ const ItemTypeReference = (props) => {
           locale={locale}
           defaultValues={defaultValues}
           isFromCategory={isFromCategory}
-        />
-      ),
-      [FIELD_TYPES.EMAIL]: () => (
-        <TextInputElement
-          buildInputNameWithCondition={buildInputNameWithCondition}
-          currentDefaultValue={currentDefaultValue}
-          type="text"
         />
       ),
       [FIELD_TYPES.INT]: () => (
