@@ -1,4 +1,4 @@
-import React, {useState, useLayoutEffect} from 'react';
+import React, {useState, useEffect} from 'react';
 import axios from 'axios';
 import SingleReferenceEditor from './SingleReferenceEditor';
 import MultiReferenceEditor from './MultiReferenceEditor';
@@ -26,7 +26,7 @@ const ReferenceEditor = (props) => {
   const [loadingMessage, setLoadingMessage] = useState('')
   const [filterPlaceholder, setFilterPlaceholder] = useState('')
 
-  function fetch() {
+  function loadInitialItems() {
     let config = {
       retry: 3,
       retryDelay: 1000,
@@ -63,8 +63,8 @@ const ReferenceEditor = (props) => {
       return null;
     })
   }
-  useLayoutEffect(() => {
-    fetch()
+  useEffect(() => {
+    loadInitialItems()
 
     return () => {
       isCancelled.current = true;
@@ -107,7 +107,7 @@ const ReferenceEditor = (props) => {
   }
 
   return (
-    <div id={this?.editorId ? this.editorId : 'id'} className="referenceEditor">
+    <div className="referenceEditor">
       {isLoading && <div className="loader"></div>}
       {renderEditor()}
     </div>
