@@ -1,24 +1,18 @@
 import 'es6-shim';
 import PropTypes from "prop-types";
-import React, {useEffect, useState} from 'react';
+import React from 'react';
 import Creatable from 'react-select/creatable';
 
 const selectStyles = {menu: styles => ({...styles, zIndex: 2000})};
 
 const GeoLayers = (props) => {
   const {
-    layers: layersProps,
+    layers,
     inputId,
     options,
     placeholder,
     noOptionsMessage,
   } = props
-
-  const [layers, setLayers] = useState(layersProps ? layersProps : [])
-
-  useEffect(() => {
-    setLayers(layersProps ? layersProps : [])
-  }, layersProps)
 
   function getSubset(keys, obj) {
     return keys.reduce((a, c) => ({...a, [c]: obj[c]}), {})
@@ -43,7 +37,7 @@ const GeoLayers = (props) => {
   return (
     <Creatable
       styles={selectStyles}
-      defaultValue={layers}
+      defaultValue={layers || []}
       isMulti
       isSearchable={true}
       isClearable={true}

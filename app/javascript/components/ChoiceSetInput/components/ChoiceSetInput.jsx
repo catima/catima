@@ -10,40 +10,16 @@ const ChoiceSetInput = (props) => {
   const {
     input,
     req,
-    choiceSet: choiceSetProps,
+    choiceSet,
     locales,
     fieldUuid,
     componentPolicies
   } = props
 
-  const [choiceSet, _setChoiceSets] = useState(choiceSetProps)
-  const [choiceData, _setChoiceData] = useState(choiceSetProps.selectedChoicesValue.map(s => s.value))
-  const [isValid, setIsValid] = useState(Validation.isValid(
-      req,
-      input
-  ))
-  const [isActive, setIsActive] = useState(choiceSetProps.active)
-
-  const setChoiceData = (index, value) => {
-    let data = choiceData
-    data[index] = value
-    _setChoiceData(data)
-    setData(data[0])
-  }
-
-  function getData() {
-    const value = getInput().val();
-    if (!value) return '';
-    return value.split(',');
-  }
+  const isActive = choiceSet.active
 
   function setData(d) {
     getInput().val(JSON.stringify(d));
-    setIsValid(Validation.isValid(
-            req,
-            input
-        )
-    )
   }
 
   function getInput() {
@@ -56,15 +32,10 @@ const ChoiceSetInput = (props) => {
 
   return (
       <div>
-        <div key={choiceSet.fetchUrl} className="mb-1">
+        <div className="mb-1">
           <RenderChoiceSetInput
               locales={locales}
-              fetchUrl={choiceSet.fetchUrl}
-              selectedChoicesValue={choiceSet.selectedChoicesValue}
-              getData={getData}
               setData={setData}
-              setChoiceData={setChoiceData}
-              index={0}
               choiceSet={choiceSet}
               fieldUuid={fieldUuid}
               getInput={getInput}
@@ -87,10 +58,7 @@ export default ChoiceSetInput;
 const RenderChoiceSetInput = (props) => {
   const {
     locales,
-    fetchUrl,
-    selectedChoicesValue: selectedChoicesValueProps,
-    setChoiceData,
-    index,
+    setData,
     choiceSet,
     fieldUuid,
     getInput,
@@ -100,14 +68,11 @@ const RenderChoiceSetInput = (props) => {
     isActive
   } = props
 
-  const [selectedChoices, setSelectedChoices] = useState({value: selectedChoicesValueProps})
+  const [selectedChoices, setSelectedChoices] = useState({value: choiceSet.selectedChoicesValue})
 
-  const [choices, setChoices] = useState([])
   const [loadingMessage, setLoadingMessage] = useState(Translations.messages['loading'])
-  const [noOptionsMessage, setNoOptionsMessage] = useState(Translations.messages['no_options'])
-  const [placeHolderMessage, setPlaceHolderMessage] = useState(Translations.messages['select_placeholder'])
-  const [isInitialized, _setIsInitialized] = useState(false)
-  const [optionsList, setOptionsList] = useState([])
+  const noOptionsMessage = Translations.messages['no_options']
+  const placeHolderMessage = Translations.messages['select_placeholder']
   const [modalIndex, setModalIndex] = useState(1)
   const [modalOpen, setModalOpen] = useState(false)
 
@@ -122,9 +87,9 @@ const RenderChoiceSetInput = (props) => {
 
   function updateChoiceData(arr) {
     if (Array.isArray(arr)) {
-      setChoiceData(index, arr.map(i => i.toString()));
+      setData(arr.map(i => i.toString()));
     } else {
-      setChoiceData(index, [arr.toString()]);
+      setData([arr.toString()]);
     }
   }
 
@@ -177,15 +142,6 @@ const RenderChoiceSetInput = (props) => {
     }
   }
 
-  function _getFilterOptions(providedChoices = false) {
-    let computedChoices = providedChoices ? providedChoices : choices
-    computedChoices = computedChoices.map(choice =>
-        _getJSONFilter(choice)
-    );
-
-    return computedChoices;
-  }
-
   async function _loadOptions(search, loadedOptions, {page}) {
     // If the selected ChoiceSet is not active (deactivated
     // or deleted), then return an empty list of options.
@@ -199,45 +155,16 @@ const RenderChoiceSetInput = (props) => {
       };
     }
 
-    if (optionsList.length < 25 && isInitialized) {
-      if (search.length > 0) {
-        let regexExp = new RegExp(search, 'i')
+    const res = await axios.get(`${choiceSet.fetchUrl}&search=${search}&page=${page}`)
+    setLoadingMessage(res.data.loading_message)
 
-        let choices = optionsList.filter(function (choice) {
-          return choice.label !== null && choice.label.match(regexExp) !== null && choice.label.match(regexExp).length > 0
-        });
-        return {
-          options: choices,
-          hasMore: false,
-          additional: {
-            page: page + 1,
-          },
-        };
-      }
-      return {
-        options: _getFilterOptions(),
-        hasMore: choices.length === 25,
-        additional: {
-          page: page + 1,
-        },
-      };
-    }
-
-    const res = await axios.get(`${fetchUrl}&search=${search}&page=${page}`)
-
-    if (!isInitialized) {
-      setChoices(res.data.choices)
-      setLoadingMessage(res.data.loading_message)
-      setOptionsList(res.data.choices.map(choice => _getJSONFilter(choice)))
-
-      return {
-        options: _getFilterOptions(res.data.choices),
-        hasMore: res.data.hasMore,
-        additional: {
-          page: page + 1,
-        },
-      };
-    }
+    return {
+      options: res.data.choices.map(choice => _getJSONFilter(choice)),
+      hasMore: res.data.hasMore,
+      additional: {
+        page: page + 1,
+      },
+    };
   }
 
   return (
@@ -265,7 +192,6 @@ const RenderChoiceSetInput = (props) => {
                   name="choices"
                   value={selectedChoices.value}
                   onChange={selectChoice}
-                  options={optionsList}
               />
             </div>
           </div>
@@ -279,18 +205,16 @@ const RenderChoiceSetInput = (props) => {
               </div>
           )}
         </div>
-        {(
-            <ModalForm
-                locales={locales}
-                key={modalIndex}
-                modalOpen={modalOpen}
-                setModalOpen={setModalOpen}
-                choiceSet={choiceSet}
-                fieldUuid={fieldUuid}
-                _getJSONFilter={_getJSONFilter}
-                selectedChoices={selectedChoices}
-                selectChoice={selectChoice}/>
-        )}
+        <ModalForm
+            locales={locales}
+            key={modalIndex}
+            modalOpen={modalOpen}
+            setModalOpen={setModalOpen}
+            choiceSet={choiceSet}
+            fieldUuid={fieldUuid}
+            _getJSONFilter={_getJSONFilter}
+            selectedChoices={selectedChoices}
+            selectChoice={selectChoice}/>
       </div>
   )
 }
@@ -309,7 +233,6 @@ const ModalForm = (props) => {
 
   const [modalChoices, setModalChoices] = useState([])
   const [modalCategories, setModalCategories] = useState([])
-  const [errorChoice, setErrorChoice] = useState('')
   const [selectedOption, setSelectedOption] = useState('');
 
   const handleOptionChange = (event) => {
@@ -364,12 +287,10 @@ const ModalForm = (props) => {
         }
         $(event.target).closest('div.modal').modal('hide')
         setErrorMsg('')
-        setErrorChoice(false)
         setModalOpen(false)
       }
     } catch (error) {
       setErrorMsg(error.response?.data?.errors)
-      setErrorChoice(error.response?.data?.choice)
     }
   }
 

@@ -1,15 +1,11 @@
 import React, { useEffect, useState, useRef } from 'react';
 import ChoiceSet from './ChoiceSet';
-import DateTime from './DateTime';
 import Reference from './Reference';
-import ChoiceSetSearchComplex from './partials/ComplexDatationChoiceSet';
 
 // Component resolver for string paths from ERB views
 const componentMap = {
   'AdvancedSearch/components/ChoiceSet': ChoiceSet,
-  'AdvancedSearch/components/DateTime': DateTime,
   'AdvancedSearch/components/Reference': Reference,
-  'AdvancedSearch/components/ComplexDatationChoiceSet': ChoiceSetSearchComplex,
 };
 
 const resolveComponent = (childComponent) => {
@@ -42,13 +38,8 @@ const Container = (props) => {
   const [componentsList, setComponentsList] = useState([]);
   const ChildComponent = resolveComponent(childComponent);
 
-  let getNextId;
-  if (!externalGetNextId) {
-    const nextIdRef = useRef(0);
-    getNextId = () => nextIdRef.current++;
-  } else {
-    getNextId = externalGetNextId;
-  }
+  const nextIdRef = useRef(0);
+  const getNextId = externalGetNextId || (() => nextIdRef.current++);
 
   useEffect(() => {
     if (defaultValues && Object.values(defaultValues).length > 0) {

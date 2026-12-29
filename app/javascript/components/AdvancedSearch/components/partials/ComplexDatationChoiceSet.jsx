@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import ReactSelect from 'react-select';
 import Translations from '../../../Translations/components/Translations';
 import ChildChoicesElement from './ChildChoicesElement';
@@ -29,14 +29,6 @@ const ChoiceSetSelectElement = ({ options, setSelectedItem, selectedItem, fieldU
       value={selectedItem}
     />
   </div>
-);
-
-const ChildChoicesContainerElement = ({ fieldUuid, itemId, defaultValues }) => (
-  <ChildChoicesElement
-    fieldUuid={fieldUuid}
-    itemId={itemId}
-    defaultValues={defaultValues}
-  />
 );
 
 const ChoiceSet = (props) => {
@@ -87,7 +79,7 @@ const ChoiceSet = (props) => {
         </div>
         {(selectedItem?.has_childrens) &&
           <div className="col-lg-3">
-            <ChildChoicesContainerElement
+            <ChildChoicesElement
               fieldUuid={fieldUuid}
               itemId={itemId}
               defaultValues={defaultValues}

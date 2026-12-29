@@ -12,7 +12,7 @@ const HTTP_CONFIG = {
   retryDelay: 1000,
 };
 
-const SearchElement = ({ selectedField, fieldUuid, itemId, selectedCondition, locale, fieldData, defaultValues, itemsUrl, catalog, itemType }) => {
+const SearchElement = ({ selectedField, fieldUuid, itemId, selectedCondition, locale, fieldData, defaultValues, itemsUrl }) => {
   if (selectedField) {
     return (
       <ItemTypeReference
@@ -31,7 +31,7 @@ const SearchElement = ({ selectedField, fieldUuid, itemId, selectedCondition, lo
         defaultValues={defaultValues}
         selectedCondition={selectedCondition}
         itemId={itemId}
-        itemsUrl={`/react/${catalog}/${locale}/${itemType}?simple_fields=true`}
+        itemsUrl={itemsUrl}
       />
     );
   }
@@ -214,8 +214,6 @@ const Reference = (props) => {
               fieldData={fieldData}
               defaultValues={defaultValues}
               itemsUrl={`/react/${catalog}/${locale}/${itemType}?simple_fields=true`}
-              catalog={catalog}
-              itemType={itemType}
             />
           </div>
           <div className="col-lg-5">

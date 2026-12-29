@@ -17,6 +17,8 @@ import {
 } from "../modules/geoTools";
 
 const subs = ['a', 'b', 'c'];
+const mapMinZoom = 1;
+const mapMaxZoom = 18;
 const { BaseLayer } = LayersControl;
 
 const GeoViewer = (props) => {
@@ -45,21 +47,15 @@ const GeoViewer = (props) => {
   let computedPolygons = computedFeatures
       .filter(el => el.geometry.type === 'Polygon');
 
+  const computedMapHeight = mapHeight ? mapHeight : 300
+  const computedMaxBBZoom = zoomLevel ? zoomLevel : 10
+
   const [mapInitialized, setMapInitialized] = useState(false)
-  const [computedMapHeight, setComputedMapHeight] = useState(mapHeight ? mapHeight : 300)
-  const [computedMapMinZoom, setComputedMapMinZoom] = useState( 1)
-  const [computedMapMaxZoom, setComputedMapMaxZoom] = useState( 18)
-  const [computedMaxBBZoom, setComputedMaxBBZoom] = useState( zoomLevel ? zoomLevel : 10)
-  const [map, setMap] = useState()
   const [mapElement, setMapElement] = useState()
 
   useEffect(() => {
     mapBecomesVisible();
   }, [mapElement])
-
-  useEffect(() => {
-    setComputedMapHeight(mapHeight ? mapHeight : 300);
-  }, [mapHeight])
 
   function waitForMapDisplay(el){
     const observer = new MutationObserver(function(mutations) {
@@ -82,7 +78,6 @@ const GeoViewer = (props) => {
     } else {
       // Map is invisible. Define an event on the element that
       // hides the map to fix the viewport once the map becomes visible.
-      console.log('Map is hidden. Waiting for map to show up.');
       waitForMapDisplay(mapHideElement);
     }
   }
@@ -167,7 +162,7 @@ const GeoViewer = (props) => {
         marker._popup.setContent(
           Translations.messages['containers.map.loading_error']
         );
-        console.log(error.message);
+        console.error('Failed to load the map popup:', error);
       });
 
     // Retry failed requests
@@ -270,8 +265,8 @@ const GeoViewer = (props) => {
           center={ center() }
           zoom={ 10 }
           zoomControl={ true }
-          minZoom={ computedMapMinZoom }
-          maxZoom={ computedMapMaxZoom }
+          minZoom={ mapMinZoom }
+          maxZoom={ mapMaxZoom }
           ref={ setMapElement }>
         { (computedFeatures.length === 0) &&
         <div className="messageBox">

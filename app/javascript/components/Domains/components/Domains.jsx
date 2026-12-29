@@ -1,24 +1,18 @@
 import 'es6-shim';
 import PropTypes from "prop-types";
-import React, {useEffect, useState} from 'react';
+import React from 'react';
 import ReactSelect from 'react-select';
 
 const selectStyles = {menu: styles => ({...styles, zIndex: 2000})};
 
 const Domains = (props) => {
   const {
-    domains: domainsProps,
+    domains,
     inputId,
     options,
     placeholder,
     noOptionsMessage,
   } = props
-
-  const [domains, setDomains] = useState(domainsProps ? domainsProps : [])
-
-  useEffect(() => {
-    setDomains(domainsProps ? domainsProps : [])
-  }, domainsProps)
 
   function getSubset(keys, obj) {
     return keys.reduce((a, c) => ({...a, [c]: obj[c]}), {})
@@ -26,7 +20,7 @@ const Domains = (props) => {
 
   function handleSelectChange(values) {
     let v = values == null ? [] : values
-    // Keep only label, value & attribution properties
+    // Keep only label & value properties
     let selection = v.map(l => getSubset(['label', 'value'], l));
     // Populate the hidden field with the selected values
     document.getElementById(inputId).value = JSON.stringify(selection);
@@ -39,7 +33,7 @@ const Domains = (props) => {
   return (
     <ReactSelect
       styles={selectStyles}
-      defaultValue={domains}
+      defaultValue={domains || []}
       isMulti
       isSearchable={true}
       isClearable={true}

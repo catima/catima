@@ -89,14 +89,6 @@ const CategorySelectElement = ({ categoryOptions, handleSelectCategoryChange, se
   />
 );
 
-const ChildChoicesContainerElement = ({ fieldUuid, itemId, defaultValues }) => (
-  <ChildChoicesElement
-    fieldUuid={fieldUuid}
-    itemId={itemId}
-    defaultValues={defaultValues}
-  />
-);
-
 const LinkedCategoryElement = ({ fieldUuid, itemId, locale, selectedCondition, defaultValues, linkedCategoryData }) => (
   <div>
     <ItemTypeReference
@@ -295,7 +287,7 @@ const ChoiceSet = (props) => {
         </div>
         {(selectedItem?.has_childrens) &&
           <div className="col-lg-3">
-            <ChildChoicesContainerElement
+            <ChildChoicesElement
               fieldUuid={fieldUuid}
               itemId={itemId}
               defaultValues={defaultValues}

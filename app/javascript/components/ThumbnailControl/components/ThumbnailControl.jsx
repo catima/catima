@@ -7,20 +7,17 @@ import Translations from '../../Translations/components/Translations';
 
 const ThumbnailControl = (props) => {
   const {
-    srcRef: srcRefProps,
+    srcRef,
     srcId,
-    multiple: multipleProps,
   } = props
 
   const _id = srcId + '_thumbnail_control';
-  const multiple = multipleProps || false;
 
   const [src, setSrc] = useState(false)
-  const [controlClass, setControlClass] = useState((!src || src.length === 0) ? 'hide' : 'show')
-  const [crop, setCrop] = useState(_toPercentCrop(src && src.length > 0 ? src[0].crop : null))
+  const [controlClass, setControlClass] = useState('hide')
+  const [crop, setCrop] = useState()
   const [modalClass, setModalClass] = useState('hide')
-  const [img, setImg] = useState((!src || src.length === 0) ? '' : '/' + src[0].path)
-  const [srcRef, setSrcRef] = useState(srcRefProps)
+  const [img, setImg] = useState('')
 
   useEffect(() => {
     setSrc(_loadSrc())

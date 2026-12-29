@@ -4,7 +4,7 @@ import striptags from 'striptags';
 import LoadingDots from '../../StyleControl/components/LoadingDots';
 import Validation from '../modules/validation';
 import Translations from '../../Translations/components/Translations';
-import { loadingDotsStyle, filterDropdownStyle } from '../modules/styles';
+import { loadingDotsStyle } from '../modules/styles';
 
 const WAIT_INTERVAL = 1000;
 
@@ -207,7 +207,6 @@ const MultiReferenceEditor = (props) => {
                 options={filterOptions}
                 placeholder={filterPlaceholder}
                 noOptionsMessage={noOptionsMessage}
-                styles={filterDropdownStyle}
               />
             </div>
           </div>
@@ -277,7 +276,6 @@ const MultiReferenceEditor = (props) => {
                 options={filterOptions}
                 placeholder={filterPlaceholder}
                 noOptionsMessage={noOptionsMessage}
-                styles={filterDropdownStyle}
               />
             </div>
           </div>

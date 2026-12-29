@@ -4,8 +4,3 @@ export const loadingDotsStyle = {
   paddingRight: 5
 };
 
-export const filterDropdownStyle = {
-  menu: (provided) => ({
-    ...provided
-  })
-};

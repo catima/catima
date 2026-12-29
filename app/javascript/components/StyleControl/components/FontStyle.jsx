@@ -1,5 +1,5 @@
 import 'es6-shim';
-import React, {useEffect, useState} from 'react';
+import React from 'react';
 
 const FontStyle = (props) => {
   const {
@@ -9,32 +9,20 @@ const FontStyle = (props) => {
     onChange,
   } = props
 
-  const [bold, setBold] = useState()
-  const [italic, setItalic] = useState()
-  const [underline, setUnderline] = useState()
-
-  useEffect(() => {
-    setBold(fontWeight == 'bold')
-    setItalic(fontStyle == 'italic')
-    setUnderline(textDecoration == 'underline')
-  }, [fontWeight, fontStyle, textDecoration])
+  const bold = fontWeight === 'bold'
+  const italic = fontStyle === 'italic'
+  const underline = textDecoration === 'underline'
 
   function _handleBoldChange(e) {
-    let newState = !bold;
-    setBold(newState);
-    onChange({fontWeight: newState ? 'bold' : 'normal'});
+    onChange({fontWeight: bold ? 'normal' : 'bold'});
   }
 
   function _handleItalicChange(e) {
-    let newState = !italic;
-    setItalic(newState);
-    onChange({fontStyle: newState ? 'italic' : 'normal'});
+    onChange({fontStyle: italic ? 'normal' : 'italic'});
   }
 
   function _handleUnderlineChange(e) {
-    let newState = !underline;
-    setUnderline(newState);
-    onChange({textDecoration: newState ? 'underline' : 'none'});
+    onChange({textDecoration: underline ? 'none' : 'underline'});
   }
 
   return (

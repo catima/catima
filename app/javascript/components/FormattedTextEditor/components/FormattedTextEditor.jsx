@@ -20,34 +20,8 @@ import axios from 'axios';
 
 const Delta = Quill.import('delta');
 
-// Function to return closest element based on a selector.
-// If self attribute is true, search is also applied to the element itself
-function closest(el, selector, self = false) {
-  let matchesFn;
-  ['matches', 'webkitMatchesSelector', 'mozMatchesSelector', 'msMatchesSelector', 'oMatchesSelector'].some(function (fn) {
-    if (typeof document.body[fn] == 'function') {
-      matchesFn = fn;
-      return true;
-    }
-    return false;
-  })
-  if (self && el[matchesFn](selector)) return el;
-  let parent;
-  while (el) {
-    parent = el.parentElement;
-    if (parent && parent[matchesFn](selector)) {
-      return parent;
-    }
-    el = parent;
-  }
-  return null;
-}
-
 const FormattedTextEditor = (props) => {
   const {contentRef} = props
-
-  const [handleFootnote, setHandleFootnote] = useState(() => {})
-  const [handleEndnote, setHandleEndnote] = useState(() => {})
 
   const toolbarOptions = {
     container: [
@@ -61,8 +35,6 @@ const FormattedTextEditor = (props) => {
       ['footnote', 'endnote', 'import_docx'],
     ],
     handlers: {
-      'footnote': handleFootnote,
-      'endnote': handleEndnote,
       'import_docx': importDocxCallback(),
     }
   }
@@ -70,8 +42,7 @@ const FormattedTextEditor = (props) => {
   const [noteLabel, setNoteLabel] = useState('')
   const [noteElement, setNoteElement] = useState(null)
   const [noteText, setNoteText] = useState('')
-  const [noteDialogDisplay, setNoteDialogDisplay] = useState('none')
-  const [mainEditorDisplay, setMainEditorDisplay] = useState('block')
+  const [isEditingNote, setIsEditingNote] = useState(false)
   const [importError, setImportError] = useState(null)
   const [footnoteRenderer, setFootnoteRenderer] = useState()
   const [endnoteRenderer, setEndnoteRenderer] = useState()
@@ -149,7 +120,6 @@ const FormattedTextEditor = (props) => {
 
   useEffect(() => {
     if (!editor) return
-    renderNotes();
     // Initialize the note editor
     setNoteEditor(new Quill(`#${uid}-noteEditorInstance`, {
       modules: {
@@ -225,26 +195,6 @@ const FormattedTextEditor = (props) => {
 
     noteEditor.on('text-change', function (delta, oldDelta, source) {
       setNoteText(noteEditor.root.innerHTML);
-    })
-
-    setHandleFootnote(() => () => {
-      const range = editor.getSelection();
-      prompt(range)
-      if (range) {
-        let value = prompt(Translations.messages['catalog_admin.fields.text_option_inputs.enter_footnote']);
-        if (value) editor.insertEmbed(range.index, "footnote", value, "user");
-      }
-      renderNotes();
-    })
-
-    setHandleEndnote(() => () => {
-      const range = editor.getSelection();
-      prompt(range)
-      if (range) {
-        let value = prompt(Translations.messages['catalog_admin.fields.text_option_inputs.enter_endnote']);
-        if (value) editor.insertEmbed(range.index, "endnote", value, "user");
-      }
-      renderNotes();
     })
   }, [noteEditor])
 
@@ -349,14 +299,13 @@ const FormattedTextEditor = (props) => {
     }
   }
 
+  // The listeners are set on the note span itself, so currentTarget is the note.
   function handleFootnoteClick(e) {
-    const footnoteEl = closest(e.target, '.footnote');
-    editNote(footnoteEl, Translations.messages['catalog_admin.fields.text_option_inputs.edit_footnote']);
+    editNote(e.currentTarget, Translations.messages['catalog_admin.fields.text_option_inputs.edit_footnote']);
   }
 
   function handleEndnoteClick(e) {
-    const endnoteEl = closest(e.target, '.endnote');
-    editNote(endnoteEl, Translations.messages['catalog_admin.fields.text_option_inputs.edit_endnote']);
+    editNote(e.currentTarget, Translations.messages['catalog_admin.fields.text_option_inputs.edit_endnote']);
   }
 
   function editNote(noteEl, lbl) {
@@ -364,8 +313,7 @@ const FormattedTextEditor = (props) => {
     setNoteLabel(lbl);
     setNoteElement(noteEl);
     setNoteText(noteHtml);
-    setNoteDialogDisplay('block');
-    setMainEditorDisplay('none');
+    setIsEditingNote(true);
     noteEditor.setText('');
     noteEditor.clipboard.dangerouslyPasteHTML(noteHtml);
   }
@@ -373,8 +321,7 @@ const FormattedTextEditor = (props) => {
   function saveNote(e) {
     e.preventDefault()
     noteElement.setAttribute('data-note', noteText);
-    setNoteDialogDisplay('none');
-    setMainEditorDisplay('block');
+    setIsEditingNote(false);
   }
 
   return (
@@ -388,7 +335,7 @@ const FormattedTextEditor = (props) => {
             <button type="button" className="btn-close" aria-label="Close" onClick={() => setImportError(null)}></button>
           </div>
         )}
-        <div id={uid + '-noteEditor'} className="noteEditor" style={{'display': noteDialogDisplay}}>
+        <div id={uid + '-noteEditor'} className="noteEditor" style={{'display': isEditingNote ? 'block' : 'none'}}>
           <label>{noteLabel}</label><br/>
           <div id={uid + '-noteEditorInstance'}></div>
           <br/>
@@ -397,7 +344,7 @@ const FormattedTextEditor = (props) => {
           </span>
 
         </div>
-        <div style={{'display': mainEditorDisplay}}>
+        <div style={{'display': isEditingNote ? 'none' : 'block'}}>
           <div id={uid}></div>
         </div>
       </div>
