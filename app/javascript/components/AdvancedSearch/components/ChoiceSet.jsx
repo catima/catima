@@ -265,7 +265,7 @@ const ChoiceSet = (props) => {
 
   return (
     <div className="col-lg-12 choiceset-search-container choiceSetInput">
-      <div className="row">
+      <div className="row row-gap-2">
         <div className="col-lg-2">
           <FieldConditionSelectElement
             fieldConditionData={fieldConditionData}
@@ -311,7 +311,7 @@ const ChoiceSet = (props) => {
           />
         </div>
       </div>
-      <div className="row mt-2">
+      <div className="row row-gap-2 mt-2">
         {(categoryOptions.length > 0) &&
           <div className="col-lg-3 offset-lg-2" data-type="choice-set-category">
             <CategorySelectElement
